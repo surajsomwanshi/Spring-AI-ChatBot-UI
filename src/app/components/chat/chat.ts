@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 
 import { ChatService } from '../../services/chat.service';
 
-interface ChatMessage{
+interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
 }
@@ -21,21 +21,17 @@ export class ChatComponent {
 
   isLoading: boolean = false;
 
-  conversationId:string = crypto.randomUUID();
+  conversationId: string = crypto.randomUUID();
 
-  messages:ChatMessage[] = [
-    {
-      role: 'assistant',
-      content : 'Hello! I am your Spring AI Assistant. Ask me anything about Java, Spring Boot or Programming.'
-    }
-  ];
+  messages: ChatMessage[] = [];
 
-  constructor(private chatService: ChatService){}
+  constructor(private chatService: ChatService) {}
 
-  sendMessage(): void{
+  sendMessage(): void {
+
     const message = this.userMessage.trim();
 
-    if(!message || this.isLoading){
+    if (!message || this.isLoading) {
       return;
     }
 
@@ -44,34 +40,56 @@ export class ChatComponent {
       content: message
     });
 
-
     this.userMessage = '';
     this.isLoading = true;
 
     const request = {
       conversationId: this.conversationId,
       message: message
-    }
+    };
 
     this.chatService.sendMessage(request).subscribe({
-      next: (response)=>{
+
+      next: (response) => {
+
         this.messages.push({
           role: 'assistant',
           content: response.reply
         });
+
         this.isLoading = false;
       },
 
-      error:(error) => {
-         console.error('Chat API error:', error);
+      error: (error) => {
 
-         this.messages.push({
+        console.error('Chat API error:', error);
+
+        this.messages.push({
           role: 'assistant',
-          content : 'Sorry, something went wrong. Please try again.'
-         });
-         this.isLoading = false;
+          content: 'Sorry, something went wrong. Please try again.'
+        });
+
+        this.isLoading = false;
       }
+
     });
+  }
+
+  newChat(): void {
+
+    // Generate a fresh conversation ID
+    this.conversationId = crypto.randomUUID();
+
+    // Clear previous messages
+    this.messages = [];
+
+    // Clear input field
+    this.userMessage = '';
+
+    // Reset loading state
+    this.isLoading = false;
+
+    console.log('New conversation started:', this.conversationId);
   }
 
 }
