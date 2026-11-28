@@ -1,59 +1,141 @@
-# SpringAiChatbotUi
+# Spring AI Chatbot – Angular Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.42.
+An interactive AI-powered chatbot frontend built using **Angular 20**, integrated with a **Spring Boot + Spring AI backend** and powered by a locally hosted **Ollama LLM (Qwen 2.5 3B)**.
 
-## Development server
+This application provides a simple conversational interface where users can ask questions about Java, Spring Boot, programming, and other technical topics.
 
-To start a local development server, run:
+## 🚀 Project Overview
+
+The Angular frontend communicates with the Spring Boot backend through REST APIs. Each conversation receives a unique conversation ID, allowing the backend to maintain independent chat history using Spring AI ChatMemory.
+
+## 🛠️ Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Angular 20 | Frontend framework |
+| TypeScript | Application logic |
+| HTML5 | UI structure |
+| CSS3 | Styling |
+| Angular HttpClient | Backend API communication |
+| RxJS | Asynchronous API handling |
+| Spring Boot | Backend application |
+| Spring AI | AI integration |
+| Ollama | Local LLM runtime |
+| Qwen 2.5 3B | Language model |
+
+## ✨ Features
+
+- **Interactive Chat UI:** Clean and simple chatbot interface.
+- **Real-time API Communication:** Communicates with the Spring Boot backend using Angular HttpClient.
+- **New Chat:** Start a fresh conversation with a newly generated UUID.
+- **Conversation Isolation:** Each conversation maintains a separate context using its unique conversation ID.
+- **Chat Memory:** Supports conversational context through Spring AI ChatMemory.
+- **Loading Indicator:** Displays a loading state while waiting for AI responses.
+- **Error Handling:** Displays a friendly message when API requests fail.
+
+## 🏗️ Application Architecture
+
+```text
++---------------------------+
+|       Angular 20 UI       |
+|                           |
+|  ChatComponent            |
+|  ChatService              |
++-------------+-------------+
+              |
+              | HTTP POST
+              v
++---------------------------+
+|     Spring Boot Backend   |
+|                           |
+|  REST Controller          |
+|  Chat Service             |
+|  Spring AI ChatClient     |
+|  ChatMemory               |
++-------------+-------------+
+              |
+              v
++---------------------------+
+|       Ollama Runtime      |
+|                           |
+|       Qwen 2.5 3B         |
++---------------------------+
+```
+
+## 🔗 Backend API Integration
+
+**Endpoint:**
+
+```http
+POST http://localhost:8080/api/chat/conversation
+```
+
+**Request:**
+
+```json
+{
+  "conversationId": "unique-conversation-id",
+  "message": "Explain HashMap in Java"
+}
+```
+
+**Response:**
+
+```json
+{
+  "reply": "HashMap is a key-value based data structure in Java..."
+}
+```
+
+## ⚙️ Prerequisites
+
+Before running the frontend, ensure you have:
+
+- Node.js and npm
+- Angular CLI 20
+- Spring Boot backend running on port 8080
+- Ollama installed with the Qwen 2.5 3B model
+
+## 💻 Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone <your-angular-repository-url>
+```
+
+### 2. Navigate to the project directory
+
+```bash
+cd <your-angular-project-folder>
+```
+
+### 3. Install dependencies
+
+```bash
+npm install
+```
+
+### 4. Start the Angular application
 
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+### 5. Open in browser
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```text
+http://localhost:4200
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Make sure the Spring Boot backend and Ollama are running before sending messages.
 
-```bash
-ng generate --help
-```
 
-## Building
+## 👨‍💻 Developer
 
-To build the project run:
+Developed as a learning project to explore Angular, Spring Boot, Spring AI, Large Language Models (LLMs), and full-stack application development.
 
-```bash
-ng build
-```
+**Backend:** Spring Boot + Spring AI  
+**Frontend:** Angular 20  
+**AI Model:** Ollama – Qwen 2.5 3B
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
