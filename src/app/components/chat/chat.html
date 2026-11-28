@@ -1,0 +1,66 @@
+<div class="chat-container">
+
+  <div class="chat-header">
+    <div class="header-info">
+      <div class="bot-icon">AI</div>
+
+      <div>
+        <h2>Spring AI Assistant</h2>
+        <span>Powered by Spring AI & Ollama</span>
+      </div>
+    </div>
+
+    <span class="status">● Online</span>
+  </div>
+
+  <div class="chat-body">
+
+    <div class="welcome-message">
+      <h3>Welcome to Spring AI Chatbot!</h3>
+      <p>Ask me anything about Java, Spring Boot or programming.</p>
+    </div>
+
+    @for (message of messages; track $index) {
+      <div class="message-row" [class.user-row]="message.role === 'user'">
+
+        <div class="message-bubble"
+             [class.user-message]="message.role === 'user'"
+             [class.ai-message]="message.role === 'assistant'">
+
+          {{ message.content }}
+
+        </div>
+
+      </div>
+    }
+
+    @if(isLoading){
+        <div class="message-row">
+            <div class="message-bubble ai-message">
+                Thinking...
+            </div>
+        </div>
+    }
+
+  </div>
+
+  <div class="chat-input-area">
+
+    <input
+      type="text"
+      placeholder="Ask me anything..."
+      [(ngModel)]="userMessage"
+      (keyup.enter)="sendMessage()"
+    />
+
+    <button (click)="sendMessage()" [disabled]="isLoading || !userMessage.trim()">
+        {{ isLoading ? 'Sending...' : 'Send' }}
+    </button>
+
+  </div>
+
+  <div class="chat-footer">
+    Built with Angular + Spring Boot + Spring AI
+  </div>
+
+</div>
