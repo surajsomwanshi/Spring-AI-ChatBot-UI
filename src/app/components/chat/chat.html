@@ -1,5 +1,6 @@
 <div class="chat-container">
 
+  <!-- Chat Header -->
   <div class="chat-header">
     <div class="header-info">
       <div class="bot-icon">AI</div>
@@ -19,8 +20,10 @@
     </div>
   </div>
 
-  <div class="chat-body">
+  <!-- Chat Messages -->
+  <div class="chat-body" #chatBody>
 
+    <!-- Welcome message when no conversation exists -->
     @if (messages.length === 0) {
       <div class="welcome-message">
         <h3>Welcome to Spring AI Chatbot!</h3>
@@ -28,6 +31,7 @@
       </div>
     }
 
+    <!-- Display all user and AI messages -->
     @for (message of messages; track $index) {
       <div class="message-row"
            [class.user-row]="message.role === 'user'">
@@ -36,23 +40,28 @@
              [class.user-message]="message.role === 'user'"
              [class.ai-message]="message.role === 'assistant'">
 
-        {{ message.content }}
+          {{ message.content }}
 
         </div>
-
       </div>
     }
 
+    <!-- AI typing animation while generating a response -->
     @if (isLoading) {
       <div class="message-row">
-        <div class="message-bubble ai-message">
-          Thinking...
+        <div class="message-bubble ai-message typing-bubble">
+
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+
         </div>
       </div>
     }
 
   </div>
 
+  <!-- Message Input Area -->
   <div class="chat-input-area">
 
     <input
@@ -62,14 +71,33 @@
       (keyup.enter)="sendMessage()"
     />
 
-    <button
-      (click)="sendMessage()"
-      [disabled]="isLoading || !userMessage.trim()">
-      {{ isLoading ? 'Sending...' : 'Send' }}
-    </button>
+    <!-- Show Stop button during AI generation -->
+    @if (isLoading) {
+      <button
+        class="stop-button"
+        type="button"
+        (click)="stopGenerating()">
+
+        Stop Generating
+
+      </button>
+    }
+
+    <!-- Show Send button when AI is not generating -->
+    @else {
+      <button
+        type="button"
+        (click)="sendMessage()"
+        [disabled]="!userMessage.trim()">
+
+        Send
+
+      </button>
+    }
 
   </div>
 
+  <!-- Chat Footer -->
   <div class="chat-footer">
     Built with Angular + Spring Boot + Spring AI
   </div>
