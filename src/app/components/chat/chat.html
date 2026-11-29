@@ -1,13 +1,18 @@
+
 <div class="chat-container">
 
   <!-- Chat Header -->
   <div class="chat-header">
     <div class="header-info">
-      <div class="bot-icon">AI</div>
+
+      <!-- Asta AI Logo -->
+    <div class="bot-icon">
+      <img src="/asta-ai-logo.png" alt="Asta AI Logo" class="asta-logo" />
+    </div>
 
       <div>
-        <h2>Spring AI Assistant</h2>
-        <span>Powered by Spring AI & Ollama</span>
+        <h2>Asta AI</h2>
+        <span>Your Intelligent AI Assistant</span>
       </div>
     </div>
 
@@ -23,15 +28,13 @@
   <!-- Chat Messages -->
   <div class="chat-body" #chatBody>
 
-    <!-- Welcome message when no conversation exists -->
     @if (messages.length === 0) {
       <div class="welcome-message">
-        <h3>Welcome to Spring AI Chatbot!</h3>
+        <h3>Welcome to Asta AI! ⭐</h3>
         <p>Ask me anything about Java, Spring Boot or programming.</p>
       </div>
     }
 
-    <!-- Display all user and AI messages -->
     @for (message of messages; track $index) {
       <div class="message-row"
            [class.user-row]="message.role === 'user'">
@@ -46,15 +49,13 @@
       </div>
     }
 
-    <!-- AI typing animation while generating a response -->
+    <!-- AI typing animation -->
     @if (isLoading) {
       <div class="message-row">
         <div class="message-bubble ai-message typing-bubble">
-
           <span class="typing-dot"></span>
           <span class="typing-dot"></span>
           <span class="typing-dot"></span>
-
         </div>
       </div>
     }
@@ -66,32 +67,25 @@
 
     <input
       type="text"
-      placeholder="Ask me anything..."
+      placeholder="Ask Asta AI anything..."
       [(ngModel)]="userMessage"
       (keyup.enter)="sendMessage()"
     />
 
-    <!-- Show Stop button during AI generation -->
     @if (isLoading) {
       <button
         class="stop-button"
         type="button"
         (click)="stopGenerating()">
-
         Stop Generating
-
       </button>
     }
-
-    <!-- Show Send button when AI is not generating -->
     @else {
       <button
         type="button"
         (click)="sendMessage()"
         [disabled]="!userMessage.trim()">
-
         Send
-
       </button>
     }
 
