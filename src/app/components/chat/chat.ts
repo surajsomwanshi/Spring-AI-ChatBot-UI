@@ -1,28 +1,23 @@
-// Angular core features used by this component.
+
 import {
   Component,
   ViewChild,
   ElementRef,
-  AfterViewChecked
+  AfterViewChecked,
+  OnInit
 } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChatService } from '../../services/chat.service';
 import { Subscription } from 'rxjs';
+import { Router } from '@angular/router';
+import { ChatService } from '../../services/chat.service';
 
-/**
- * Defines the structure of a single chat message.
- * role identifies whether the message is from the user or AI.
- * content stores the actual message text.
- */
-interface ChatMessage {
-  role: 'user' | 'assistant';
-  content: string;
-}
+import {
+  ChatMessage,
+  Conversation
+} from '../../models/conversation.model';
 
-/**
- * ChatComponent handles the chatbot user interface.
- */
 @Component({
   selector: 'app-chat',
   standalone: true,
@@ -30,148 +25,322 @@ interface ChatMessage {
   templateUrl: './chat.html',
   styleUrl: './chat.css',
 })
-export class ChatComponent implements AfterViewChecked {
+export class ChatComponent implements AfterViewChecked, OnInit {
 
-  // Gets a reference to the chat message container from chat.html.
-  // Used to automatically scroll when a new message is added.
+  // Reference to chat message container.
   @ViewChild('chatBody')
   private chatBody!: ElementRef<HTMLDivElement>;
 
-  // Holds the active API subscription so we can cancel an ongoing request.
+  // Active API subscription.
   private chatSubscription: Subscription | null = null;
 
-  // Controls whether the chat should scroll after Angular updates the view.
+  // Controls automatic scrolling.
   private shouldScroll = false;
 
-  // Stores the message currently entered by the user.
+  // localStorage key.
+  private readonly STORAGE_KEY = 'asta_ai_conversations';
+
+  // User input.
   userMessage: string = '';
 
-  // Indicates whether the AI is processing the user's request.
-  // Used to display the typing animation and prevent duplicate requests.
+  // AI loading state.
   isLoading: boolean = false;
 
-  // Generates a unique ID for each conversation.
-  // The backend uses this ID to maintain separate ChatMemory.
+  // Current conversation ID.
   conversationId: string = crypto.randomUUID();
 
-  // Stores all messages displayed in the current conversation.
+  // Current conversation messages.
   messages: ChatMessage[] = [];
 
-  // Injects ChatService to communicate with the Spring Boot backend.
-  constructor(private chatService: ChatService) { }
+  // All saved conversations.
+  conversations: Conversation[] = [];
 
-  /**
-   * Angular lifecycle hook.
-   *
-   * Runs after Angular checks and updates the component's view.
-   * We use it to scroll to the latest message when required.
-   */
+  constructor(private chatService: ChatService, private router: Router) { }
+
+
+  // Load conversations when component initializes.
+  ngOnInit(): void {
+
+    const savedConversations = localStorage.getItem(this.STORAGE_KEY);
+
+    if (savedConversations) {
+
+      try {
+
+        this.conversations = JSON.parse(savedConversations);
+
+        // Sort conversations by latest activity.
+        this.conversations.sort(
+          (a, b) =>
+            new Date(b.updatedAt).getTime() -
+            new Date(a.updatedAt).getTime()
+        );
+
+      } catch (error) {
+
+        console.error('Error loading conversations:', error);
+
+        this.conversations = [];
+      }
+    }
+
+    // Restore the most recent conversation.
+    if (this.conversations.length > 0) {
+
+      const latestConversation = this.conversations[0];
+
+      this.conversationId = latestConversation.id;
+      this.messages = [...latestConversation.messages];
+
+    } else {
+
+      // Start a fresh conversation.
+      this.conversationId = crypto.randomUUID();
+      this.messages = [];
+    }
+  }
+
+  // Controls sidebar visibility.
+  isSidebarOpen: boolean = true;
+
+  // Toggles the sidebar.
+  toggleSidebar(): void {
+    this.isSidebarOpen = !this.isSidebarOpen;
+  }
+
+  // Angular lifecycle hook for automatic scrolling.
   ngAfterViewChecked(): void {
 
     if (this.shouldScroll) {
 
       this.scrollToBottom();
 
-      // Reset the flag so scrolling happens only when needed.
       this.shouldScroll = false;
     }
   }
 
-  /**
- * Sends the user's message to the backend.
- * Stores the active subscription so the request can be cancelled.
- */
-sendMessage(): void {
 
-  const message = this.userMessage.trim();
+  // Send user message to Spring Boot backend.
+  sendMessage(): void {
 
-  // Prevent empty messages or multiple simultaneous requests.
-  if (!message || this.isLoading) {
-    return;
-  }
+    const message = this.userMessage.trim();
 
-  // Display the user's message immediately.
-  this.messages.push({
-    role: 'user',
-    content: message
-  });
-
-  this.shouldScroll = true;
-  this.userMessage = '';
-  this.isLoading = true;
-
-  const request = {
-    conversationId: this.conversationId,
-    message: message
-  };
-
-  // Subscribe to the API request and keep the subscription reference.
-  this.chatSubscription = this.chatService.sendMessage(request).subscribe({
-
-    // Called when the backend successfully returns a response.
-    next: (response) => {
-
-      this.messages.push({
-        role: 'assistant',
-        content: response.reply
-      });
-
-      this.shouldScroll = true;
-      this.isLoading = false;
-      this.chatSubscription = null;
-    },
-
-    // Called when the API request fails.
-    error: (error: HttpErrorResponse) => {
-
-      console.error('Chat API error:', error);
-
-      this.messages.push({
-        role: 'assistant',
-        content: this.getErrorMessage(error)
-      });
-
-      this.shouldScroll = true;
-      this.isLoading = false;
-      this.chatSubscription = null;
+    // Prevent empty messages and duplicate requests.
+    if (!message || this.isLoading) {
+      return;
     }
 
-  });
-}
+    // Display user message.
+    this.messages.push({
+      role: 'user',
+      content: message
+    });
 
-  /**
-   * Starts a new conversation.
-   *
-   * Generates a new conversation ID and clears the current chat UI.
-   * The new ID keeps the next conversation separate in backend ChatMemory.
-   */
-  newChat(): void {
+    // Save user message immediately.
+    this.saveCurrentConversation();
 
-  // Cancel any ongoing request before starting a new conversation.
+    this.shouldScroll = true;
+    this.userMessage = '';
+    this.isLoading = true;
+
+    const request = {
+      conversationId: this.conversationId,
+      message: message
+    };
+
+    // Send API request.
+    this.chatSubscription = this.chatService
+      .sendMessage(request)
+      .subscribe({
+
+        // Successful AI response.
+        next: (response) => {
+
+          this.messages.push({
+            role: 'assistant',
+            content: response.reply
+          });
+
+          this.saveCurrentConversation();
+
+          this.shouldScroll = true;
+          this.isLoading = false;
+          this.chatSubscription = null;
+        },
+
+        // API error handling.
+        error: (error: HttpErrorResponse) => {
+
+          console.error('Chat API error:', error);
+
+          this.messages.push({
+            role: 'assistant',
+            content: this.getErrorMessage(error)
+          });
+
+          this.saveCurrentConversation();
+
+          this.shouldScroll = true;
+          this.isLoading = false;
+          this.chatSubscription = null;
+        }
+
+      });
+  }
+
+
+goToWelcome(): void {
   this.chatSubscription?.unsubscribe();
   this.chatSubscription = null;
 
-  // Generate a fresh conversation ID.
-  this.conversationId = crypto.randomUUID();
-
-  // Clear previous messages.
-  this.messages = [];
-
-  // Clear input field.
-  this.userMessage = '';
-
-  // Reset loading state.
   this.isLoading = false;
 
-  console.log('New conversation started:', this.conversationId);
+  this.router.navigate(['/welcome']);
 }
 
-  /**
-   * Automatically scrolls the chat container to its latest message.
-   *
-   * scrollHeight represents the total height of the chat content.
-   * Smooth scrolling provides a better user experience.
-   */
+  // Start a new conversation.
+  newChat(): void {
+
+    // Save current conversation before switching.
+    this.saveCurrentConversation();
+
+    // Cancel any ongoing API request.
+    this.chatSubscription?.unsubscribe();
+    this.chatSubscription = null;
+
+    // Generate a new conversation ID.
+    this.conversationId = crypto.randomUUID();
+
+    // Reset chat UI.
+    this.messages = [];
+    this.userMessage = '';
+    this.isLoading = false;
+
+    this.shouldScroll = true;
+
+    console.log('New conversation started:', this.conversationId);
+  }
+
+
+  // Save or update the current conversation.
+  private saveCurrentConversation(): void {
+
+    // Don't save empty conversations.
+    if (this.messages.length === 0) {
+      return;
+    }
+
+    const existingConversation = this.conversations.find(
+      conversation => conversation.id === this.conversationId
+    );
+
+    // Generate title from the first user message.
+    const firstUserMessage = this.messages.find(
+      message => message.role === 'user'
+    );
+
+    const title = firstUserMessage
+      ? firstUserMessage.content.substring(0, 35) +
+        (firstUserMessage.content.length > 35 ? '...' : '')
+      : 'New Chat';
+
+    const conversation: Conversation = {
+
+      id: this.conversationId,
+
+      title: title,
+
+      messages: [...this.messages],
+
+      createdAt: existingConversation?.createdAt ||
+        new Date().toISOString(),
+
+      updatedAt: new Date().toISOString()
+    };
+
+    // Check whether conversation already exists.
+    const index = this.conversations.findIndex(
+      item => item.id === this.conversationId
+    );
+
+    if (index !== -1) {
+
+      // Update existing conversation.
+      this.conversations[index] = conversation;
+
+    } else {
+
+      // Add new conversation.
+      this.conversations.push(conversation);
+    }
+
+    // Sort by latest activity.
+    this.conversations.sort(
+      (a, b) =>
+        new Date(b.updatedAt).getTime() -
+        new Date(a.updatedAt).getTime()
+    );
+
+    // Persist conversations in browser storage.
+    localStorage.setItem(
+      this.STORAGE_KEY,
+      JSON.stringify(this.conversations)
+    );
+  }
+
+
+  // Open an existing conversation.
+  openConversation(conversation: Conversation): void {
+
+    // Save current conversation before switching.
+    this.saveCurrentConversation();
+
+    // Cancel any ongoing request.
+    this.chatSubscription?.unsubscribe();
+    this.chatSubscription = null;
+
+    this.isLoading = false;
+
+    // Restore selected conversation.
+    this.conversationId = conversation.id;
+
+    this.messages = [...conversation.messages];
+
+    this.userMessage = '';
+
+    this.shouldScroll = true;
+
+    console.log('Opened conversation:', conversation.id);
+  }
+
+
+  // Cancel ongoing AI response.
+  stopGenerating(): void {
+
+    if (this.chatSubscription) {
+
+      // Cancel HTTP subscription.
+      this.chatSubscription.unsubscribe();
+
+      this.chatSubscription = null;
+
+      // Reset loading state.
+      this.isLoading = false;
+
+      // Display cancellation message.
+      this.messages.push({
+        role: 'assistant',
+        content: 'Generation stopped.'
+      });
+
+      this.saveCurrentConversation();
+
+      this.shouldScroll = true;
+    }
+  }
+
+
+  // Automatically scroll to the latest message.
   private scrollToBottom(): void {
 
     if (this.chatBody) {
@@ -185,51 +354,15 @@ sendMessage(): void {
     }
   }
 
-  /**
- * Cancels the ongoing AI response.
- *
- * Unsubscribing cancels the Angular HTTP request.
- * The user can send another message after cancellation.
- */
-stopGenerating(): void {
 
-  if (this.chatSubscription) {
-
-    // Cancel the ongoing HTTP request.
-    this.chatSubscription.unsubscribe();
-
-    // Clear the subscription reference.
-    this.chatSubscription = null;
-
-    // Hide the typing animation and allow new messages.
-    this.isLoading = false;
-
-    // Inform the user that generation was stopped.
-    this.messages.push({
-      role: 'assistant',
-      content: 'Generation stopped.'
-    });
-
-    this.shouldScroll = true;
-  }
-}
-
-
-
-  /**
-   * Converts HTTP errors into understandable messages for the user.
-   *
-   * Different HTTP status codes represent different types of failures.
-   * This method returns a suitable message based on the error.
-   */
+  // Convert HTTP errors into user-friendly messages.
   private getErrorMessage(error: HttpErrorResponse): string {
 
-    // Status 0 generally indicates a network or connection-level failure.
     if (error.status === 0) {
+
       return 'Unable to connect to the server. Please check whether your Spring Boot backend is running.';
     }
 
-    // Handle specific HTTP error status codes.
     switch (error.status) {
 
       case 400:
@@ -252,13 +385,12 @@ stopGenerating(): void {
 
       default:
 
-        // Handle backend/server-side errors (HTTP 5xx).
         if (error.status >= 500) {
           return 'Something went wrong on the server. Please try again later.';
         }
 
-        // Fallback for any other unexpected error.
         return 'An unexpected error occurred. Please try again.';
     }
   }
+
 }

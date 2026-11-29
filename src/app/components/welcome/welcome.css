@@ -1,0 +1,201 @@
+
+/* Main Welcome Page */
+.welcome-page {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 20px;
+  background: #f8fafc;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+/* Main Content */
+.welcome-content {
+  width: 100%;
+  max-width: 900px;
+  text-align: center;
+  margin: auto;
+  padding-bottom: 10px;
+  box-sizing: border-box;
+}
+
+/* Logo */
+.welcome-logo {
+  width: 85px;
+  height: 85px;
+  object-fit: cover;
+  border-radius: 20px;
+  margin-bottom: 18px;
+}
+
+/* Main Heading */
+.welcome-content h1 {
+  color: #172033;
+  font-size: 32px;
+  margin: 0 0 10px;
+}
+
+/* Subtitle */
+.welcome-subtitle {
+  color: #2563eb;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Description */
+.welcome-description {
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.7;
+  max-width: 600px;
+  margin: 20px auto 28px;
+}
+
+/* Start Chat Button */
+.start-chat-btn {
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 28px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.start-chat-btn:hover {
+  background: #1d4ed8;
+}
+
+/* Feature Cards */
+.welcome-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 40px;
+  width: 100%;
+}
+
+.feature-card {
+  background: white;
+  padding: 25px 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.feature-card span {
+  font-size: 28px;
+}
+
+.feature-card h3 {
+  color: #172033;
+  font-size: 16px;
+  margin: 14px 0 10px;
+}
+
+.feature-card p {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Footer */
+.welcome-content footer {
+  margin-top: 40px;
+  padding-bottom: 10px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+/* Tablet Layout */
+@media (max-width: 850px) {
+  .welcome-content {
+    max-width: 700px;
+  }
+
+  .welcome-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile Layout */
+@media (max-width: 650px) {
+  .welcome-page {
+    padding: 25px 15px;
+  }
+
+  .welcome-content h1 {
+    font-size: 25px;
+  }
+
+  .welcome-subtitle {
+    font-size: 16px;
+  }
+
+  .welcome-description {
+    font-size: 14px;
+    margin: 15px auto 22px;
+  }
+
+  .welcome-features {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 30px;
+  }
+
+  .feature-card {
+    padding: 20px 16px;
+  }
+
+  .welcome-content footer {
+    margin-top: 30px;
+  }
+}
+
+/* Short Screen Support */
+@media (max-height: 750px) {
+  .welcome-page {
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+
+  .welcome-features {
+    margin-top: 25px;
+  }
+
+  .welcome-content footer {
+    margin-top: 25px;
+  }
+}
+
+/* Prevent content clipping */
+* {
+  box-sizing: border-box;
+}
+
+/* Short desktop and laptop screens */
+@media (max-height: 850px) {
+  .welcome-page {
+    align-items: flex-start;
+    padding-top: 25px;
+    padding-bottom: 25px;
+  }
+
+  .welcome-features {
+    margin-top: 30px;
+  }
+
+  .welcome-content footer {
+    margin-top: 30px;
+  }
+}

@@ -1,11 +1,12 @@
+
 import { Component, signal } from '@angular/core';
-import { ChatComponent } from './components/chat/chat';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ChatComponent],
-  template: '<app-chat></app-chat>',
+  imports: [RouterOutlet],
+  template: '<router-outlet></router-outlet>',
 })
 export class App {
   protected readonly title = signal('spring-ai-chatbot-ui');

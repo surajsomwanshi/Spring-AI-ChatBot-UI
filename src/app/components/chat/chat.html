@@ -1,99 +1,169 @@
+<div class="app-layout" [class.sidebar-collapsed]="!isSidebarOpen">
 
-<div class="chat-container">
+  <!-- Sidebar -->
+  <aside class="chat-sidebar">
 
-  <!-- Chat Header -->
-  <div class="chat-header">
-    <div class="header-info">
+    <div class="sidebar-header">
 
-      <!-- Asta AI Logo -->
-    <div class="bot-icon">
-      <img src="/asta-ai-logo.png" alt="Asta AI Logo" class="asta-logo" />
-    </div>
+      <!-- Logo row -->
+      <div class="sidebar-top-row">
 
-      <div>
-        <h2>Asta AI</h2>
-        <span>Your Intelligent AI Assistant</span>
+        <button class="sidebar-brand" (click)="goToWelcome()">
+          <img src="/asta-ai-logo.png" alt="Asta AI" />
+          <h2>Asta AI</h2>
+        </button>
+
       </div>
-    </div>
 
-    <div class="header-actions">
-      <button class="new-chat-btn" (click)="newChat()">
-        + New Chat
+      <!-- New Chat -->
+      <button class="sidebar-new-chat" (click)="newChat()">
+        <span class="new-chat-icon">+</span>
+        <span>New Chat</span>
       </button>
 
-      <span class="status">● Online</span>
     </div>
-  </div>
 
-  <!-- Chat Messages -->
-  <div class="chat-body" #chatBody>
+    <!-- Conversation History -->
+    <div class="history-section">
 
-    @if (messages.length === 0) {
-      <div class="welcome-message">
-        <h3>Welcome to Asta AI! ⭐</h3>
-        <p>Ask me anything about Java, Spring Boot or programming.</p>
-      </div>
-    }
+      <h3>Recent Conversations</h3>
 
-    @for (message of messages; track $index) {
-      <div class="message-row"
-           [class.user-row]="message.role === 'user'">
-
-        <div class="message-bubble"
-             [class.user-message]="message.role === 'user'"
-             [class.ai-message]="message.role === 'assistant'">
-
-          {{ message.content }}
-
+      @if (conversations.length === 0) {
+        <div class="empty-history">
+          <p>No conversations yet.</p>
+          <span>Start a new chat to begin.</span>
         </div>
-      </div>
-    }
+      }
 
-    <!-- AI typing animation -->
-    @if (isLoading) {
-      <div class="message-row">
-        <div class="message-bubble ai-message typing-bubble">
-          <span class="typing-dot"></span>
-          <span class="typing-dot"></span>
-          <span class="typing-dot"></span>
+      @for (conversation of conversations; track conversation.id) {
+        <button
+          class="history-item"
+          [class.active]="conversation.id === conversationId"
+          (click)="openConversation(conversation)"
+          [title]="conversation.title">
+
+          <span class="history-icon">💬</span>
+          <span class="history-title">{{ conversation.title }}</span>
+
+        </button>
+      }
+
+    </div>
+
+    <div class="sidebar-footer">
+      Powered by Spring AI
+    </div>
+
+  </aside>
+
+
+  <!-- Main Chat Container -->
+  <div class="chat-container">
+
+    <!-- Chat Header -->
+    <div class="chat-header">
+
+      <div class="header-left">
+
+        <!-- Sidebar Toggle -->
+        <button
+          class="sidebar-toggle"
+          type="button"
+          (click)="toggleSidebar()"
+          [title]="isSidebarOpen ? 'Close sidebar' : 'Open sidebar'">
+
+          <span class="menu-icon">☰</span>
+
+        </button>
+
+        <h2>
+          {{ messages.length > 0 ? 'Current Conversation' : 'New Conversation' }}
+        </h2>
+
+      </div>
+
+      <div class="header-actions">
+        <span class="status">● Online</span>
+      </div>
+
+    </div>
+
+
+    <!-- Chat Messages -->
+    <div class="chat-body" #chatBody>
+
+      @if (messages.length === 0) {
+        <div class="welcome-message">
+          <h3>Welcome to Asta AI! ⭐</h3>
+          <p>Ask me anything about Java, Spring Boot or programming.</p>
         </div>
-      </div>
-    }
+      }
 
-  </div>
+      @for (message of messages; track $index) {
+        <div
+          class="message-row"
+          [class.user-row]="message.role === 'user'">
 
-  <!-- Message Input Area -->
-  <div class="chat-input-area">
+          <div
+            class="message-bubble"
+            [class.user-message]="message.role === 'user'"
+            [class.ai-message]="message.role === 'assistant'">
 
-    <input
-      type="text"
-      placeholder="Ask Asta AI anything..."
-      [(ngModel)]="userMessage"
-      (keyup.enter)="sendMessage()"
-    />
+            {{ message.content }}
 
-    @if (isLoading) {
-      <button
-        class="stop-button"
-        type="button"
-        (click)="stopGenerating()">
-        Stop Generating
-      </button>
-    }
-    @else {
-      <button
-        type="button"
-        (click)="sendMessage()"
-        [disabled]="!userMessage.trim()">
-        Send
-      </button>
-    }
+          </div>
+        </div>
+      }
 
-  </div>
+      <!-- AI Typing Animation -->
+      @if (isLoading) {
+        <div class="message-row">
+          <div class="message-bubble ai-message typing-bubble">
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+          </div>
+        </div>
+      }
 
-  <!-- Chat Footer -->
-  <div class="chat-footer">
-    Built with Angular + Spring Boot + Spring AI
+    </div>
+
+
+    <!-- Message Input Area -->
+    <div class="chat-input-area">
+
+      <input
+        type="text"
+        placeholder="Ask Asta AI anything..."
+        [(ngModel)]="userMessage"
+        (keyup.enter)="sendMessage()"
+      />
+
+      @if (isLoading) {
+        <button
+          class="stop-button"
+          type="button"
+          (click)="stopGenerating()">
+          Stop Generating
+        </button>
+      }
+      @else {
+        <button
+          type="button"
+          (click)="sendMessage()"
+          [disabled]="!userMessage.trim()">
+          Send
+        </button>
+      }
+
+    </div>
+
+
+    <!-- Chat Footer -->
+    <div class="chat-footer">
+      Built with Angular + Spring Boot + Spring AI
+    </div>
+
   </div>
 
 </div>
